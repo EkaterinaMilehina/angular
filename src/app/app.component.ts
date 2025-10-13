@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AuthService } from './modules/auth/services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -6,5 +7,12 @@ import { Component } from '@angular/core';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  title = 'angular-app';
+  constructor(public auth: AuthService) {}
+
+  handleLogin(login: string): void {
+    this.auth.login(login);
+    if (this.auth.isAuthenticated()) {
+      console.log('Выполнен вход в систему');
+    }
+  }
 }

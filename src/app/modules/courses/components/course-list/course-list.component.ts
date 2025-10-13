@@ -11,8 +11,10 @@ import {
   OnInit,
   SimpleChanges,
 } from '@angular/core';
-import { Course } from '../../interfaces/course.interface';
-import { FilterPipe } from '../../pipes/filter.pipe';
+import { Course } from '../../../../interfaces/course.interface';
+import { FilterPipe } from '../../../shared/pipes/filter.pipe';
+import { CoursesService } from '../../services/courses.service';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-course-list',
@@ -30,19 +32,19 @@ export class CourseListComponent
     AfterViewChecked,
     OnDestroy
 {
-  courses: Course[] = [
-    { id: 1, title: 'Reprehenderit est veniam elit', creationDate: new Date(2025,10,18), duration: 210, topRated: true, description: 'Consectetur veniam non nulla in laboris minim ipsum. Dolor aliqua irure sint do irure magna tempor culpa quis.' },
-    { id: 2, title: 'Мagna Excepteur aute Deserunt', creationDate: new Date(2025,9,1), duration: 140, description: 'Sunt culpa officia minim commodo eiusmod irure sunt nostrud. Mollit aliquip id occaecat officia proident.' },
-    { id: 3, title: 'Мagna Excepteur aute Deserunt', creationDate: new Date(2023,2,18), duration: 140, topRated: true, description: 'Sunt culpa officia minim commodo eiusmod irure sunt nostrud. Mollit aliquip id occaecat officia proident.' },
-    { id: 4, title: 'Мagna Excepteur aute Deserunt', creationDate: new Date(2025,9,1), duration: 60, topRated: true, description: 'Sunt culpa officia minim commodo eiusmod irure sunt nostrud. Mollit aliquip id occaecat officia proident.' },
-  ];
+  courses: Course[] = [];
 
   @Input() searchQuery = '';
   filteredCourses: Course[] = [];
   private readonly filterPipe = new FilterPipe();
+  constructor(
+    private readonly coursesService: CoursesService,
+    private readonly confirmationService: ConfirmationService
+  ) {}
 
   ngOnInit(): void {
     console.log('ngOnInit');
+    this.courses = this.coursesService.getList();
     this.applyFilter();
   }
 
@@ -82,6 +84,22 @@ export class CourseListComponent
   }
 
   onDelete(courseId: number): void {
-    console.log(courseId);
+    const course = this.courses.find(c => c.id === courseId);
+    this.confirmationService.confirm({
+      message: `Вы уверены, что хотите удалить курс ${course?.title}?`,
+      header: 'Удалить курс?',
+      icon: '',
+      acceptLabel: 'Удалить',
+      rejectLabel: 'Отмена',
+      rejectButtonStyleClass: 'p-button-text',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        const removed = this.coursesService.removeCourse(courseId);
+        if (removed) {
+          this.courses = this.coursesService.getList();
+          this.applyFilter();
+        }
+      }
+    });
   }
 }
