@@ -5,6 +5,10 @@ import { Component } from '@angular/core';
   templateUrl: './courses.component.html',
   styleUrls: ['./courses.component.scss']
 })
-export class CoursesComponent {
+export class CoursesComponent  {
+  searchValue = '';
 
+  handleSearch(query?: string): void {
+    this.searchValue = (query ?? '').toString();
+  }
 }

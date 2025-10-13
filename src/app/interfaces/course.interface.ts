@@ -4,4 +4,5 @@ export interface Course {
   creationDate: Date;
   duration: number; // в минутах
   description: string;
+  topRated?: boolean;
 }

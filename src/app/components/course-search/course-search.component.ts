@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-course-search',
@@ -7,8 +7,9 @@ import { Component } from '@angular/core';
 })
 export class CourseSearchComponent {
   searchQuery = '';
+  @Output() search = new EventEmitter<string>();
 
   onSearch(): void {
-    console.log(this.searchQuery);
+    this.search.emit(this.searchQuery);
   }
 }

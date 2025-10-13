@@ -1,15 +1,17 @@
-<p-card>
-  <div class="flex flex-column gap-3">
+  <div class="flex flex-column gap-3 px-3 py-3 border-round-md bg-white" [appHighlight]="course.creationDate" [ngClass]="{ 'primary-100': course.topRated }">
     <div class="flex justify-content-between align-items-center">
-      <h3 class="m-0">{{ course.title }}</h3>
-      <div class="flex align-items-center gap-3 text-color-secondary">
-        <span class="flex align-items-center">
-          <i class="pi pi-clock mr-2"></i>
-          {{ durationLabel(course.duration) }}
-        </span>
+      <h3 class="m-0">
+        {{ course.title | uppercase}}
+        <i [ngClass]="{ 'pi pi-star-fill yellow-500': course.topRated }"></i>
+      </h3>
+      <div class="flex align-items-center gap-3 surface-500">
+         <span class="flex align-items-center">
+           <i class="pi pi-clock mr-2"></i>
+           {{ course.duration | duration }}
+         </span>
         <span class="flex align-items-center">
           <i class="pi pi-calendar mr-2"></i>
-          {{ formatDateRu(course.creationDate) }}
+          {{ course.creationDate | date: 'd MMMM y' }}
         </span>
       </div>
     </div>
@@ -32,4 +34,3 @@
       </div>
     </div>
   </div>
-</p-card>

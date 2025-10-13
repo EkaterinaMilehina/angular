@@ -1,4 +1,6 @@
-import { NgModule } from '@angular/core';
+import { LOCALE_ID, NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeRu from '@angular/common/locales/ru';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -20,6 +22,12 @@ import { CourseSearchComponent } from './components/course-search/course-search.
 import { CourseListComponent } from './components/course-list/course-list.component';
 import { CourseItemComponent } from './components/course-item/course-item.component';
 import { CoursesComponent } from './pages/courses/courses.component';
+import { HighlightDirective } from './directives/highlight.directive';
+import { DurationPipe } from './pipes/duration.pipe';
+import { OrderByPipe } from './pipes/order-by.pipe';
+import { FilterPipe } from './pipes/filter.pipe';
+
+registerLocaleData(localeRu);
 
 @NgModule({
   declarations: [
@@ -32,6 +40,10 @@ import { CoursesComponent } from './pages/courses/courses.component';
     CourseListComponent,
     CourseItemComponent,
     CoursesComponent,
+    HighlightDirective,
+    DurationPipe,
+    OrderByPipe,
+    FilterPipe,
   ],
   imports: [
     BrowserModule,
@@ -45,7 +57,9 @@ import { CoursesComponent } from './pages/courses/courses.component';
     MenubarModule,
     BreadcrumbModule,
   ],
-  providers: [],
+  providers: [
+    { provide: LOCALE_ID, useValue: 'ru' }
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
