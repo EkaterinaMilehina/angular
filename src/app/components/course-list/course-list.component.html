@@ -1,0 +1,34 @@
+<div class="flex flex-column gap-3 py-3" *ngIf="filteredCourses.length">
+  <app-course-item
+    *ngFor="let i of (filteredCourses | orderBy:'creationDate':'desc')"
+    [course]="i"
+    (editCourse)="onEdit($event)"
+    (deleteCourse)="onDelete($event)"
+  ></app-course-item>
+</div>
+
+<p-card class="flex flex-column py-3" *ngIf="!filteredCourses.length">
+  <div class="flex flex-column gap-4 align-items-center">
+    <span class="relative inline-flex" style="width: 10rem; height: 10rem">
+      <i
+        class="pi pi-circle-fill"
+        style="font-size: 10rem; color: var(--primary-100)"
+      ></i>
+      <i
+        class="pi pi-ban"
+        style="
+          font-size: 4rem;
+          position: absolute;
+          inset: 0;
+          margin: auto;
+          width: 4rem;
+          height: 4rem;
+          color: var(--primary-color);
+        "
+      >
+      </i>
+    </span>
+    <p class="text-2xl">Ничего не найдено</p>
+    <p-button label="Сбросить фильтры" styleClass="w-13 text-sm"></p-button>
+  </div>
+</p-card>
