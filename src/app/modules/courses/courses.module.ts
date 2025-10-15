@@ -7,6 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { CalendarModule } from 'primeng/calendar';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 
@@ -15,6 +16,9 @@ import { CoursesComponent } from './components/pages/courses.component';
 import { CourseListComponent } from './components/course-list/course-list.component';
 import { CourseItemComponent } from './components/course-item/course-item.component';
 import { CourseSearchComponent } from './components/course-search/course-search.component';
+import { DurationInputComponent } from './components/duration-input/duration-input.component';
+import { CourseAddComponent } from './components/course-add/course-add.component';
+import { AuthorsFieldComponent } from './components/authors-field/authors-field.component';
 
 // Pipes/Directives
 import { SharedModule } from '../shared/shared.module';
@@ -24,7 +28,10 @@ import { SharedModule } from '../shared/shared.module';
     CoursesComponent,
     CourseListComponent,
     CourseItemComponent,
-    CourseSearchComponent
+    CourseSearchComponent,
+    DurationInputComponent,
+    CourseAddComponent,
+    AuthorsFieldComponent
   ],
   imports: [
     CommonModule,
@@ -33,6 +40,7 @@ import { SharedModule } from '../shared/shared.module';
     CardModule,
     InputTextModule,
     BreadcrumbModule,
+    CalendarModule,
     SharedModule,
     ConfirmDialogModule
   ],
