@@ -1,12 +1,26 @@
 /* You can add global styles to this file, and also import other style files */
-
+.bg-ground {
+  background-color: var(--surface-ground) !important;
+}
+.surface-800 {
+  background-color: var(--surface-800) !important;
+}
+.primary-100 {
+  background-color: var(--highlight-bg) !important;
+}
+.surface-500 {
+  color: var(--surface-500) !important;
+}
+.yellow-500 {
+  color: var(--yellow-500) !important;
+}
 * {
   margin: 0;
   padding: 0;
 }
 
-html {
+body {
   font-family: 'Source Sans Pro', 'Open Sans', sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 24px;
 }

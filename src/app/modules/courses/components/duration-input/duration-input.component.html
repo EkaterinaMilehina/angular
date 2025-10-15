@@ -1,0 +1,6 @@
+<div class="flex align-items-center gap-3 w-full">
+  <input pInputText type="number" [value]="minutes" (input)="onInput($event)" class="w-10"/>
+  <span>{{ minutes | duration }}</span>
+</div>
+
+
