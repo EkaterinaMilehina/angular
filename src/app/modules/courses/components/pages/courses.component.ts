@@ -11,4 +11,8 @@ export class CoursesComponent  {
   handleSearch(query?: string): void {
     this.searchValue = (query ?? '').toString();
   }
+
+  onResetFilters(): void {
+    this.searchValue = '';
+  }
 }

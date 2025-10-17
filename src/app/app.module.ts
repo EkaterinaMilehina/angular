@@ -16,7 +16,6 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { CoreModule } from './modules/core/core.module';
 import { SharedModule } from './modules/shared/shared.module';
 import { FormsModule } from '@angular/forms';
-import { CoursesModule } from './modules/courses/courses.module';
 import { AuthModule } from './modules/auth/auth.module';
 
 registerLocaleData(localeRu);
@@ -36,8 +35,7 @@ registerLocaleData(localeRu);
     BreadcrumbModule,
     CoreModule,
     SharedModule,
-    AuthModule,
-    CoursesModule
+    AuthModule
   ],
   providers: [
     { provide: LOCALE_ID, useValue: 'ru' }

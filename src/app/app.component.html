@@ -3,7 +3,7 @@
   <div class="px-6 py-2 flex-1">
     <div *ngIf="auth.isAuthenticated(); else login">
       <app-breadcrumbs></app-breadcrumbs>
-      <app-courses></app-courses>
+      <router-outlet></router-outlet>
     </div>
     <ng-template #login>
       <div class="min-h-screen flex align-items-center justify-content-center">
