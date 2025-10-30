@@ -1,0 +1,30 @@
+<p-card class="flex flex-column py-3">
+  <div class="flex flex-column gap-4 align-items-center">
+    <span class="relative inline-flex" style="width: 10rem; height: 10rem">
+        <i
+          class="pi pi-circle-fill"
+          style="font-size: 10rem; color: var(--primary-100)"
+        ></i>
+        <span
+          style="
+            font-size: 4rem;
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 7.5rem;
+            height: 2rem;
+            color: var(--primary-color);
+          "
+        > 404
+        </span>
+      </span>
+      <p class="text-2xl">Страница не найдена</p>
+      <p-button
+  type="button"
+  label="На главную"
+  [routerLink]="['/courses']"
+  styleClass="w-13 text-sm">
+</p-button>
+  </div>
+  </p-card>
+ 

@@ -6,10 +6,15 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 
 import { LoginComponent } from './components/login/login.component';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [
+  { path: '', component: LoginComponent }
+];
 
 @NgModule({
   declarations: [LoginComponent],
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, CardModule],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, CardModule, RouterModule.forChild(routes)],
   exports: [LoginComponent]
 })
 export class AuthModule {}

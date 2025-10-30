@@ -1,5 +1,6 @@
 <p-card class="w-12 sm:w-10 md:w-8 lg:w-6 mx-auto">
   <div class="flex flex-column gap-3">
+    <h2 class="mt-0 mb-2">{{ isEdit ? 'Редактирование курса' : 'Добавление курса' }}</h2>
     <div>
       <label class="block mb-2">Наименование</label>
       <input pInputText [(ngModel)]="title" placeholder="Название курса" class="w-full" />

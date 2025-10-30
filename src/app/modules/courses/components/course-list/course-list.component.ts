@@ -15,6 +15,8 @@ import { Course } from '../../../../interfaces/course.interface';
 import { FilterPipe } from '../../../shared/pipes/filter.pipe';
 import { CoursesService } from '../../services/courses.service';
 import { ConfirmationService } from 'primeng/api';
+import { Router } from '@angular/router';
+import { EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-course-list',
@@ -37,9 +39,11 @@ export class CourseListComponent
   @Input() searchQuery = '';
   filteredCourses: Course[] = [];
   private readonly filterPipe = new FilterPipe();
+  @Output() reset = new EventEmitter<void>();
   constructor(
     private readonly coursesService: CoursesService,
-    private readonly confirmationService: ConfirmationService
+    private readonly confirmationService: ConfirmationService,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -80,7 +84,7 @@ export class CourseListComponent
   }
 
   onEdit(course: Course): void {
-    console.log(course);
+    this.router.navigate(['/courses', course.id]);
   }
 
   onDelete(courseId: number): void {
@@ -101,5 +105,13 @@ export class CourseListComponent
         }
       }
     });
+  }
+
+  onAddCourse(): void {
+    this.router.navigateByUrl('/courses/new');
+  }
+
+  onReset(): void {
+    this.reset.emit();
   }
 }
