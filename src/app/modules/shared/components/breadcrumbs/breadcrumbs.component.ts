@@ -26,7 +26,19 @@ export class BreadcrumbsComponent implements OnInit, OnDestroy {
     let r: ActivatedRoute | null = this.route;
     while (r && r.firstChild) r = r.firstChild;
     const id = r?.snapshot.paramMap.get('id');
-    this.currentTitle = id ? (this.courses.getById(+id)?.title ?? undefined) : undefined;
+    if (id) {
+      this.courses.getById(+id).subscribe({
+        next: (course) => {
+          this.currentTitle = course.title;
+        },
+        error: (error) => {
+          console.error('Ошибка:', error);
+          this.currentTitle = undefined;
+        }
+      });
+    } else {
+      this.currentTitle = undefined;
+    }
   }
 
   get items() { return this.currentTitle ? [{ label: this.currentTitle }] : []; }
