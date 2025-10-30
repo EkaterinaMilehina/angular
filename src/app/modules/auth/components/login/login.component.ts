@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component } from '@angular/core';
+import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'login-page',
@@ -8,11 +10,21 @@ import { Component, EventEmitter, Output } from '@angular/core';
 export class LoginComponent {
   email = '';
   password = '';
-  @Output() loginSubmit = new EventEmitter<string>();
+
+  constructor(private authService: AuthService, private router: Router) {}
 
   submit(): void {
-    console.log({ email: this.email, password: this.password });
-    this.loginSubmit.emit(this.email);
+    this.authService.login(this.email, this.password).subscribe({
+      next: (success) => {
+        if (success) {
+          console.log('Выполнен вход в систему');
+          this.router.navigateByUrl('/courses');
+        }
+      },
+      error: (error) => {
+        console.error('Ошибка при входе:', error);
+      }
+    });
   }
 }
 

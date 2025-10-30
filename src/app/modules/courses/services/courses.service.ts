@@ -1,65 +1,38 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Course } from '../../../interfaces/course.interface';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CoursesService {
-  private courses: Course[] = [
-    {
-      id: 1,
-      title: 'Reprehenderit est veniam elit',
-      creationDate: new Date(2025, 10, 18),
-      duration: 210,
-      topRated: true,
-      description:
-        'Consectetur veniam non nulla in laboris minim ipsum. Dolor aliqua irure sint do irure magna tempor culpa quis.',
-    },
-    {
-      id: 2,
-      title: 'Мagna Excepteur aute Deserunt',
-      creationDate: new Date(2025, 9, 1),
-      duration: 140,
-      description:
-        'Sunt culpa officia minim commodo eiusmod irure sunt nostrud. Mollit aliquip id occaecat officia proident.',
-    },
-    {
-      id: 3,
-      title: 'Мagna Excepteur aute Deserunt',
-      creationDate: new Date(2023, 2, 18),
-      duration: 140,
-      topRated: true,
-      description:
-        'Sunt culpa officia minim commodo eiusmod irure sunt nostrud. Mollit aliquip id occaecat officia proident.',
-    },
-  ];
+  private readonly apiUrl = 'http://localhost:3000';
 
-  constructor() {}
+  constructor(private http: HttpClient) {}
 
-  getList(): Course[] {
-    return this.courses;
+  getList(start: number = 0, count: number = 10, searchQuery?: string): Observable<Course[]> {
+    if (searchQuery && searchQuery.trim()) {
+      const query = encodeURIComponent(searchQuery.trim());
+      return this.http.get<Course[]>(`${this.apiUrl}/courses?q=${query}&_start=${start}&_limit=${count}`);
+    } else {
+       return this.http.get<Course[]>(`${this.apiUrl}/courses?_start=${start}&_limit=${count}`);
+    }
   }
 
-  createCourse(newCourse: Course): Course {
-    this.courses.push({ ...newCourse });
-    return newCourse;
+  getById(id: number): Observable<Course> {
+    return this.http.get<Course>(`${this.apiUrl}/courses/${id}`);
   }
 
-  getById(id: number): Course | undefined {
-    return this.courses.find(c => c.id === id);
+  createCourse(newCourse: Omit<Course, 'id'>): Observable<Course> {
+    return this.http.post<Course>(`${this.apiUrl}/courses`, newCourse);
   }
 
-  updateCourse(updated: Course): boolean {
-    const idx = this.courses.findIndex(c => c.id === updated.id);
-    if (idx === -1) return false;
-    this.courses[idx] = { ...this.courses[idx], ...updated };
-    return true;
+  updateCourse(updated: Course): Observable<Course> {
+    return this.http.put<Course>(`${this.apiUrl}/courses/${updated.id}`, updated);
   }
 
-  removeCourse(id: number): boolean {
-    const before = this.courses.length;
-    this.courses = this.courses.filter(c => c.id !== id);
-    if (this.courses.length === before) return false;
-    return true;
+  removeCourse(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/courses/${id}`);
   }
 }

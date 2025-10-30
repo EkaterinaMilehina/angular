@@ -2,14 +2,20 @@
 
 <div
   class="flex flex-column gap-3 py-3"
-  *ngIf="filteredCourses.length; else notCourse"
+  *ngIf="courses.length; else notCourse"
 >
   <app-course-item
-    *ngFor="let i of filteredCourses | orderBy: 'creationDate' : 'desc'"
+    *ngFor="let i of courses | orderBy: 'creationDate' : 'desc'"
     [course]="i"
     (editCourse)="onEdit($event)"
     (deleteCourse)="onDelete($event)"
   ></app-course-item>
+   <p-button
+   *ngIf="canLoadMore"
+    label="Загрузить ещё"
+    (click)="onLoadMore()"
+    styleClass="p-button-outlined p-button-secondary block mx-auto w-3"
+  ></p-button>
 </div>
 
 <ng-template #notCourse>

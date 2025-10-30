@@ -1,41 +1,65 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-interface StoredUser {
-  login: string;
-  token: string;
+interface User {
+  id: number;
+  fakeToken: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
 }
 
-const LS_USER_KEY = 'app_user';
+const LS_TOKEN_KEY = 'auth_token';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  login(login: string): void {
-    const payload: StoredUser = { login, token: this.generateToken() };
-    localStorage.setItem(LS_USER_KEY, JSON.stringify(payload));
+  private readonly apiUrl = 'http://localhost:3000';
+
+  constructor(private http: HttpClient) {}
+
+  login(email: string, password: string): Observable<boolean> {
+    return new Observable<boolean>((subscriber) => {
+      this.http.get<User[]>(`${this.apiUrl}/users`).subscribe({
+        next: (users) => {
+          const user = users.find(u => u.email === email && u.password === password);
+          if (user) {
+            localStorage.setItem(LS_TOKEN_KEY, user.fakeToken);
+            localStorage.setItem('user_email', user.email);
+            subscriber.next(true);
+          } else {
+            subscriber.next(false);
+          }
+          subscriber.complete();
+        },
+        error: () => {
+          subscriber.next(false);
+          subscriber.complete();
+        }
+      });
+    });
   }
 
   logout(): void {
     const user = this.getUserInfo();
-    localStorage.removeItem(LS_USER_KEY);
+    localStorage.removeItem(LS_TOKEN_KEY);
+    localStorage.removeItem('user_email');
     if (user) {
       console.log(`Выход ${user}`);
     }
   }
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem(LS_USER_KEY);
+    return !!localStorage.getItem(LS_TOKEN_KEY);
   }
 
   getUserInfo(): string | null {
-    const raw = localStorage.getItem(LS_USER_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw) as StoredUser;
-    return data.login ?? null;
+    const token = localStorage.getItem(LS_TOKEN_KEY);
+    if (!token) return null;
+    return localStorage.getItem('user_email');
   }
 
-  private generateToken(): string {
-    return Math.random().toString(36).slice(2) + Date.now().toString(36);
-  }
 }

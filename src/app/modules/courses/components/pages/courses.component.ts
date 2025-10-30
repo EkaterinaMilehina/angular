@@ -8,8 +8,8 @@ import { Component } from '@angular/core';
 export class CoursesComponent  {
   searchValue = '';
 
-  handleSearch(query?: string): void {
-    this.searchValue = (query ?? '').toString();
+  handleSearch(query: string): void {
+    this.searchValue = query;
   }
 
   onResetFilters(): void {

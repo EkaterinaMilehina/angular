@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoursesService } from '../../services/courses.service';
 import { Course } from '../../../../interfaces/course.interface';
@@ -8,27 +8,31 @@ import { Course } from '../../../../interfaces/course.interface';
   templateUrl: './course-add.component.html',
   styleUrls: ['./course-add.component.scss']
 })
-export class CourseAddComponent {
+export class CourseAddComponent implements OnInit {
   title = '';
   description = '';
   duration = 0;
   date: Date | null = null;
   private editingId?: number;
 
-  constructor(private route: ActivatedRoute, private router: Router, private courses: CoursesService) {
+  constructor(private route: ActivatedRoute, private router: Router, private courses: CoursesService) {}
+
+  ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.editingId = Number(id);
-      const course = this.courses.getById(this.editingId);
-      if (course) {
-        this.title = course.title;
-        this.description = course.description;
-        this.duration = course.duration;
-        this.date = course.creationDate;
-      } else {
-      }
-    }
-    else {
+      this.courses.getById(this.editingId).subscribe({
+        next: (course) => {
+          this.title = course.title;
+          this.description = course.description;
+          this.duration = course.duration;
+          this.date = new Date(course.creationDate);
+        },
+        error: (error) => {
+          console.error('Ошибка загрузки курса:', error);
+          this.router.navigateByUrl('/courses');
+        }
+      });
     }
   }
 
@@ -50,7 +54,14 @@ export class CourseAddComponent {
         creationDate: this.date || new Date(),
         topRated: false
       };
-      this.courses.updateCourse(updated);
+      this.courses.updateCourse(updated).subscribe({
+        next: () => {
+          this.router.navigateByUrl('/courses');
+        },
+        error: (error) => {
+          console.error('Ошибка обновления:', error);
+        }
+      });
     } else {
       this.courses.createCourse({
         title: this.title,
@@ -58,9 +69,15 @@ export class CourseAddComponent {
         duration: this.duration,
         creationDate: this.date || new Date(),
         topRated: false
-      } as any);
+      }).subscribe({
+        next: () => {
+          this.router.navigateByUrl('/courses');
+        },
+        error: (error) => {
+          console.error('Ошибка при создании:', error);
+        }
+      });
     }
-    this.router.navigateByUrl('/courses');
   }
 }
 
