@@ -19,6 +19,10 @@ import { SharedModule } from './modules/shared/shared.module';
 import { FormsModule } from '@angular/forms';
 import { AuthModule } from './modules/auth/auth.module';
 import { AuthInterceptor } from './modules/core/interceptors/auth.interceptor';
+import { LoadingInterceptor } from './modules/core/interceptors/loading.interceptor';
+import { ErrorInterceptor } from './modules/core/interceptors/error.interceptor';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 registerLocaleData(localeRu);
 
@@ -36,12 +40,16 @@ registerLocaleData(localeRu);
     InputTextModule,
     MenubarModule,
     BreadcrumbModule,
+    ToastModule,
     CoreModule,
     SharedModule,
     AuthModule
   ],
   providers: [
     { provide: LOCALE_ID, useValue: 'ru' },
+    MessageService,
+    { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
   ],
   bootstrap: [AppComponent],

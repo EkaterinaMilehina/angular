@@ -3,6 +3,7 @@ import { Course } from '../../../../interfaces/course.interface';
 import { CoursesService } from '../../services/courses.service';
 import { ConfirmationService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-course-list',
@@ -18,6 +19,7 @@ export class CourseListComponent implements OnInit, OnChanges {
   private readonly pageSize = 10;
   private hasMoreCourses = true;
   private currentSearchQuery = '';
+  isLoading = false;
 
   constructor(
     private readonly coursesService: CoursesService,
@@ -45,7 +47,11 @@ export class CourseListComponent implements OnInit, OnChanges {
   }
 
   private loadCourses(): void {
-    this.coursesService.getList(this.currentPage * this.pageSize, this.pageSize, this.searchQuery).subscribe({
+    this.isLoading = true;
+    this.coursesService
+      .getList(this.currentPage * this.pageSize, this.pageSize, this.searchQuery)
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
       next: (newCourses) => {
         if (this.currentPage === 0) {
           this.courses = newCourses;
@@ -56,8 +62,8 @@ export class CourseListComponent implements OnInit, OnChanges {
       },
       error: (error) => {
         console.error('Ошибка загрузки курсов:', error);
-      }
-    });
+        }
+      });
   }
 
   onEdit(course: Course): void {

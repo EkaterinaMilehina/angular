@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Observable } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
@@ -7,6 +8,8 @@ import { AuthService } from '../../../auth/services/auth.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent {
+  user$: Observable<string | null> = this.auth.getUserInfo$();
+
   constructor(public auth: AuthService) {}
 
   onLogout(): void {

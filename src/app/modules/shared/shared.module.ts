@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { LoadingOverlayComponent } from './components/loading-overlay/loading-overlay.component';
 
 // Components
 import { BreadcrumbsComponent } from './components/breadcrumbs/breadcrumbs.component';
@@ -19,7 +20,8 @@ import { HighlightDirective } from './directives/highlight.directive';
     DurationPipe,
     OrderByPipe,
     FilterPipe,
-    HighlightDirective
+    HighlightDirective,
+    LoadingOverlayComponent
   ],
   imports: [CommonModule, BreadcrumbModule],
   exports: [
@@ -27,7 +29,8 @@ import { HighlightDirective } from './directives/highlight.directive';
     DurationPipe,
     OrderByPipe,
     FilterPipe,
-    HighlightDirective
+    HighlightDirective,
+    LoadingOverlayComponent
   ]
 })
 export class SharedModule {}
