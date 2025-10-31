@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 interface User {
   id: number;
@@ -60,6 +61,24 @@ export class AuthService {
     const token = localStorage.getItem(LS_TOKEN_KEY);
     if (!token) return null;
     return localStorage.getItem('user_email');
+  }
+
+  getUserInfo$(): Observable<string | null> {
+    const token = localStorage.getItem(LS_TOKEN_KEY);
+    if (!token) {
+      return of(null);
+    }
+    return this.http.get<User[]>(`${this.apiUrl}/users`).pipe(
+      map(users => {
+        const user = users.find(u => u.fakeToken === token);
+        if (user) {
+          localStorage.setItem('user_email', user.email);
+          return user.email;
+        }
+        return null;
+      }),
+      catchError(() => of(null))
+    );
   }
 
 }

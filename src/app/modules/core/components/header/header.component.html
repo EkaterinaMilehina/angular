@@ -5,7 +5,7 @@
   <div class="flex flex-row align-items-center gap-3">
     <div class="flex flex-row align-items-center gap-2">
       <i class="pi pi-user"></i>
-      <span>{{ auth.getUserInfo() }}</span>
+      <span>{{ user$ | async }}</span>
     </div>
     <div class="flex flex-row align-items-center gap-2 cursor-pointer" (click)="onLogout()">
       <i class="pi pi-sign-out"></i>
