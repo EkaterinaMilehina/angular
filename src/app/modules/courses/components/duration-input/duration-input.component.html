@@ -1,6 +1,21 @@
 <div class="flex align-items-center gap-3 w-full">
-  <input pInputText type="number" [value]="minutes" (input)="onInput($event)" class="w-10"/>
-  <span>{{ minutes | duration }}</span>
+  <p-inputNumber
+    [(ngModel)]="minutes"
+    (ngModelChange)="updateMinutes($event)"
+    [showButtons]="true"
+    buttonLayout="stacked"
+    incrementButtonIcon="pi pi-caret-up"
+    decrementButtonIcon="pi pi-caret-down"
+    incrementButtonClass="p-button-sm"
+    decrementButtonClass="p-button-sm"
+    [min]="0"
+    [step]="1"
+    [useGrouping]="false"
+    [disabled]="disabled"
+    styleClass="w-full flex-1"
+    style="width: 90%"
+  ></p-inputNumber>
+  <span class="text-nowrap">{{ minutes | duration }}</span>
 </div>
 
 

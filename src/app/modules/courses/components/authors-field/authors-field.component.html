@@ -1,0 +1,13 @@
+<div style="width: 90%">
+  <p-autoComplete
+    [suggestions]="suggestions"
+    (completeMethod)="search($event)"
+    [multiple]="true"
+    [forceSelection]="false"
+    [dropdown]="false"
+    [ngModel]="authors"
+    (ngModelChange)="onSelectionChange($event)"
+    placeholder="Начните вводить автора"
+    [style]="{ width: '100%', display: 'block' }"
+  ></p-autoComplete>
+</div>

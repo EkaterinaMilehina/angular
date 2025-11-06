@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, of, BehaviorSubject } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 interface User {
@@ -19,6 +19,8 @@ const LS_TOKEN_KEY = 'auth_token';
 })
 export class AuthService {
   private readonly apiUrl = 'http://localhost:3000';
+  private readonly userEmailSubject = new BehaviorSubject<string | null>(localStorage.getItem('user_email'));
+  private readonly userEmail$ = this.userEmailSubject.asObservable();
 
   constructor(private http: HttpClient) {}
 
@@ -30,6 +32,7 @@ export class AuthService {
           if (user) {
             localStorage.setItem(LS_TOKEN_KEY, user.fakeToken);
             localStorage.setItem('user_email', user.email);
+            this.userEmailSubject.next(user.email);
             subscriber.next(true);
           } else {
             subscriber.next(false);
@@ -48,6 +51,7 @@ export class AuthService {
     const user = this.getUserInfo();
     localStorage.removeItem(LS_TOKEN_KEY);
     localStorage.removeItem('user_email');
+    this.userEmailSubject.next(null);
     if (user) {
       console.log(`Выход ${user}`);
     }
@@ -63,22 +67,6 @@ export class AuthService {
     return localStorage.getItem('user_email');
   }
 
-  getUserInfo$(): Observable<string | null> {
-    const token = localStorage.getItem(LS_TOKEN_KEY);
-    if (!token) {
-      return of(null);
-    }
-    return this.http.get<User[]>(`${this.apiUrl}/users`).pipe(
-      map(users => {
-        const user = users.find(u => u.fakeToken === token);
-        if (user) {
-          localStorage.setItem('user_email', user.email);
-          return user.email;
-        }
-        return null;
-      }),
-      catchError(() => of(null))
-    );
-  }
+  getUserInfo$(): Observable<string | null> { return this.userEmail$; }
 
 }
