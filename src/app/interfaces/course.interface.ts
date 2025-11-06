@@ -5,4 +5,5 @@ export interface Course {
   duration: number; // в минутах
   description: string;
   topRated?: boolean;
+  authors: string[];
 }

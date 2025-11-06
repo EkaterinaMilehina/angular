@@ -1,38 +1,61 @@
-<p-card class="w-12 sm:w-10 md:w-8 lg:w-6 mx-auto">
-  <div class="flex flex-column gap-3">
+<p-card class="m-2">
+  <form [formGroup]="form" class="flex flex-column gap-3" (ngSubmit)="onSave()">
     <h2 class="mt-0 mb-2">{{ isEdit ? 'Редактирование курса' : 'Добавление курса' }}</h2>
-    <div>
-      <label class="block mb-2">Наименование</label>
-      <input pInputText [(ngModel)]="title" placeholder="Название курса" class="w-full" />
+    <div class="flex flex-column gap-2">
+      <label for="title">Наименование*</label>
+      <input pInputText id="title" formControlName="title" aria-describedby="title-help" maxlength="50" style="width: 90%" />
+      <div class="p-error text-sm mt-1" *ngIf="form.get('title')?.touched && form.get('title')?.invalid">
+        <div *ngIf="form.get('title')?.errors?.['required']">Поле обязательно</div>
+      </div>
     </div>
 
-    <div>
-      <label class="block mb-2">Описание</label>
-      <textarea pInputTextarea rows="4" [(ngModel)]="description" placeholder="Описание" class="w-full"></textarea>
+    <div class="flex flex-column gap-2">
+      <label for="description">Описание*</label>
+      <textarea pInputTextarea id="description" rows="4" formControlName="description" aria-describedby="description-help" maxlength="500" style="width: 90%"></textarea>
+      <div class="p-error text-sm mt-1" *ngIf="form.get('description')?.touched && form.get('description')?.invalid">
+        <div *ngIf="form.get('description')?.errors?.['required']">Поле обязательно</div>
+      </div>
     </div>
 
     <div class="w-full">
       <div>
-        <label class="block mb-2">Продолжительность</label>
-        <duration-input [(minutes)]="duration"></duration-input>
+        <label class="block mb-2">Продолжительность*</label>
+        <duration-input formControlName="duration"></duration-input>
+        <div class="p-error text-sm mt-1" *ngIf="form.get('duration')?.touched && form.get('duration')?.invalid">
+          <div *ngIf="form.get('duration')?.errors?.['required']">Поле обязательно</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label for="date">Дата*</label>
+      <p-calendar
+        formControlName="date"
+        dateFormat="dd/mm/yy"
+        inputId="date"
+        [showIcon]="true"
+        icon="pi pi-calendar"
+        styleClass="w-full flex-1"
+        style="width: 90%"
+      ></p-calendar>
+      <div class="p-error text-sm mt-1" *ngIf="form.get('date')?.touched && form.get('date')?.invalid">
+        <div *ngIf="form.get('date')?.errors?.['required']">Поле обязательно</div>
       </div>
     </div>
 
     <div>
-      <label class="block mb-2">Дата</label>
-      <p-calendar [(ngModel)]="date" dateFormat="dd/mm/yy" inputId="date" placeholder="ДД/ММ/ГГГГ"></p-calendar>
-    </div>
-
-    <div>
-      <label class="block mb-2">Авторы</label>
-      <authors-field></authors-field>
+      <label class="block mb-2">Авторы*</label>
+      <authors-field formControlName="authors"></authors-field>
+      <div class="p-error text-sm mt-1" *ngIf="form.get('authors')?.touched && form.get('authors')?.invalid">
+        <div *ngIf="form.get('authors')?.errors?.['authorsRequired']">Добавьте хотя бы одного автора</div>
+      </div>
     </div>
 
     <div class="flex justify-content-end gap-2 mt-2">
       <button pButton type="button" label="Отмена" class="p-button-text" (click)="onCancel()"></button>
-      <button pButton type="button" label="Сохранить" (click)="onSave()"></button>
+      <button pButton type="submit" label="Сохранить" [disabled]="form.invalid"></button>
     </div>
-  </div>
+  </form>
 </p-card>
 
 
