@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import * as AuthActions from '../../../../ngrx/auth/auth.actions';
 
 @Component({
   selector: 'login-page',
@@ -11,20 +11,10 @@ export class LoginComponent {
   email = '';
   password = '';
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private store: Store) {}
 
   submit(): void {
-    this.authService.login(this.email, this.password).subscribe({
-      next: (success) => {
-        if (success) {
-          console.log('Выполнен вход в систему');
-          this.router.navigateByUrl('/courses');
-        }
-      },
-      error: (error) => {
-        console.error('Ошибка при входе:', error);
-      }
-    });
+    this.store.dispatch(AuthActions.login({ email: this.email, password: this.password }));
   }
 }
 

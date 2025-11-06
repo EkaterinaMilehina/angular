@@ -1,9 +1,11 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { Course } from '../../../../interfaces/course.interface';
-import { CoursesService } from '../../services/courses.service';
 import { ConfirmationService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs/operators';
+import { Store } from '@ngrx/store';
+import * as CoursesActions from '../../../../ngrx/courses/courses.actions';
+import { selectCourses, selectCoursesHasMore, selectCoursesLoading } from '../../../../ngrx/courses/courses.selectors';
+import { AppState } from '../../../../ngrx/app.state';
 
 @Component({
   selector: 'app-course-list',
@@ -22,10 +24,14 @@ export class CourseListComponent implements OnInit, OnChanges {
   isLoading = false;
 
   constructor(
-    private readonly coursesService: CoursesService,
     private readonly confirmationService: ConfirmationService,
-    private readonly router: Router
-  ) {}
+    private readonly router: Router,
+    private readonly store: Store<AppState>
+  ) {
+    this.store.select(selectCourses).subscribe(list => (this.courses = list));
+    this.store.select(selectCoursesLoading).subscribe(v => (this.isLoading = v));
+    this.store.select(selectCoursesHasMore).subscribe(v => (this.hasMoreCourses = v));
+  }
 
   ngOnInit(): void {
     this.loadCourses();
@@ -47,23 +53,7 @@ export class CourseListComponent implements OnInit, OnChanges {
   }
 
   private loadCourses(): void {
-    this.isLoading = true;
-    this.coursesService
-      .getList(this.currentPage * this.pageSize, this.pageSize, this.searchQuery)
-      .pipe(finalize(() => (this.isLoading = false)))
-      .subscribe({
-      next: (newCourses) => {
-        if (this.currentPage === 0) {
-          this.courses = newCourses;
-        } else {
-          this.courses = [...this.courses, ...newCourses];
-        }
-        this.hasMoreCourses = newCourses.length === this.pageSize;
-      },
-      error: (error) => {
-        console.error('Ошибка загрузки курсов:', error);
-        }
-      });
+    this.store.dispatch(CoursesActions.loadCourses({ start: this.currentPage * this.pageSize, count: this.pageSize, query: this.searchQuery }));
   }
 
   onEdit(course: Course): void {
@@ -81,14 +71,7 @@ export class CourseListComponent implements OnInit, OnChanges {
       rejectButtonStyleClass: 'p-button-text',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.coursesService.removeCourse(courseId).subscribe({
-          next: () => {
-            this.courses = this.courses.filter(c => c.id !== courseId);
-          },
-          error: (error) => {
-            console.error('Ошибка удаления:', error);
-          }
-        });
+        this.store.dispatch(CoursesActions.deleteCourse({ id: courseId }));
       }
     });
   }

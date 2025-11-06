@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CoursesService } from '../../services/courses.service';
+import { Store } from '@ngrx/store';
+import * as CoursesActions from '../../../../ngrx/courses/courses.actions';
 import { Course } from '../../../../interfaces/course.interface';
 import { FormBuilder, FormGroup, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
+import { selectCourseById } from '../../../../ngrx/courses/courses.selectors';
+import { Actions, ofType } from '@ngrx/effects';
+import { filter, take } from 'rxjs/operators';
 
 @Component({
   selector: 'course-add',
@@ -16,8 +20,9 @@ export class CourseAddComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private courses: CoursesService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private store: Store,
+    private actions$: Actions
   ) {}
 
   ngOnInit(): void {
@@ -32,20 +37,24 @@ export class CourseAddComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.editingId = Number(id);
-      this.courses.getById(this.editingId).subscribe({
+      this.store.dispatch(CoursesActions.loadCourseById({ id: this.editingId }));
+      this.store.select(selectCourseById(this.editingId)).pipe(
+        filter((course): course is Course => !!course),
+        take(1)
+      ).subscribe({
         next: (course) => {
+          const authors = Array.isArray(course.authors)
+            ? course.authors.map((a: any) => (typeof a === 'string' ? a : a?.name)).filter(Boolean)
+            : [];
           this.form.patchValue({
             title: course.title,
             description: course.description,
             duration: course.duration,
             date: new Date(course.creationDate),
-            authors: course.authors ?? []
+            authors
           });
         },
-        error: (error) => {
-          console.error('Ошибка загрузки курса:', error);
-          this.router.navigateByUrl('/courses');
-        }
+        error: () => this.router.navigateByUrl('/courses')
       });
     }
   }
@@ -76,30 +85,19 @@ export class CourseAddComponent implements OnInit {
         topRated: false,
         authors
       };
-      this.courses.updateCourse(updated).subscribe({
-        next: () => {
-          this.router.navigateByUrl('/courses');
-        },
-        error: (error) => {
-          console.error('Ошибка обновления:', error);
-        }
-      });
+      this.store.dispatch(CoursesActions.updateCourse({ course: updated }));
+      this.actions$.pipe(ofType(CoursesActions.updateCourseSuccess), take(1)).subscribe(() => this.router.navigateByUrl('/courses'));
     } else {
-      this.courses.createCourse({
+      const payload = {
         title,
         description,
         duration,
         creationDate: date || new Date(),
         topRated: false,
         authors
-      }).subscribe({
-        next: () => {
-          this.router.navigateByUrl('/courses');
-        },
-        error: (error) => {
-          console.error('Ошибка при создании:', error);
-        }
-      });
+      } as Omit<Course, 'id'>;
+      this.store.dispatch(CoursesActions.createCourse({ course: payload }));
+      this.actions$.pipe(ofType(CoursesActions.createCourseSuccess), take(1)).subscribe(() => this.router.navigateByUrl('/courses'));
     }
   }
 
