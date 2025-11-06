@@ -23,6 +23,13 @@ import { LoadingInterceptor } from './modules/core/interceptors/loading.intercep
 import { ErrorInterceptor } from './modules/core/interceptors/error.interceptor';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { coursesReducer } from './ngrx/courses/courses.reducer';
+import { CoursesEffects } from './ngrx/courses/courses.effects';
+import { authReducer } from './ngrx/auth/auth.reducer';
+import { AuthEffects } from './ngrx/auth/auth.effects';
 
 registerLocaleData(localeRu);
 
@@ -43,7 +50,10 @@ registerLocaleData(localeRu);
     ToastModule,
     CoreModule,
     SharedModule,
-    AuthModule
+    AuthModule,
+    StoreModule.forRoot({ courses: coursesReducer, auth: authReducer }),
+    EffectsModule.forRoot([CoursesEffects, AuthEffects]),
+    StoreDevtoolsModule.instrument({ maxAge: 25 })
   ],
   providers: [
     { provide: LOCALE_ID, useValue: 'ru' },
