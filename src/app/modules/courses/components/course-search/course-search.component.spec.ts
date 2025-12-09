@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { FormsModule } from '@angular/forms';
 import { CourseSearchComponent } from './course-search.component';
+import { InputTextModule } from 'primeng/inputtext';
 
 describe('CourseSearchComponent', () => {
   let component: CourseSearchComponent;
@@ -8,6 +9,10 @@ describe('CourseSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        InputTextModule
+      ],
       declarations: [ CourseSearchComponent ]
     })
     .compileComponents();
